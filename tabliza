@@ -3,40 +3,44 @@ from openpyxl.styles import Alignment, Border, Font, Side
 
 wb = Workbook()
 ws = wb.active
-ws.title = "Задание 1"
+ws.title = "Задание 2"
 
-ws.append(["Участник", "Лимонад (стаканы)", "Торт (куски)",
-           "Драже «Тик-так» (шт.)", "Всего калорий"])
-ws.append(["Калорий в 1 единице", 15, 150, 2])
+ws.append(["Товар", "Цена, монет", "Мальвина", "Буратино", "Пьеро",
+           "Лиса Алиса", "Всего продано, шт.", "Сумма, монет"])
 
-people = [
-    ("Буратино", 5, 4, 2),
-    ("Мальвина", 1, 1, 2),
-    ("Пьеро", 2, 2, 0),
-    ("Дуремар", 2, 3, 0),
-]
-for i, (name, lem, cake, dr) in enumerate(people, start=3):
-    ws.append([name, lem, cake, dr, f"=B{i}*B$2+C{i}*C$2+D{i}*D$2"])
+ws.append(["Компьютеры", 100, 5, 3, 7, 8])
+ws.append(["Принтеры", 55, 0, 1, 4, 6])
+ws.append(["Сканеры", 78, 10, 2, 0, 1])
 
-ws.append(["Всего съедено/выпито", "=SUM(B3:B6)", "=SUM(C3:C6)",
-           "=SUM(D3:D6)", "=SUM(E3:E6)"])
-ws.append(["Всего калорий", "=B7*B$2", "=C7*C$2", "=D7*D$2", "=SUM(B8:D8)"])
+for r in range(2, 5):
+    ws[f"G{r}"] = f"=SUM(C{r}:F{r})"
+    ws[f"H{r}"] = f"=G{r}*$B{r}"
+
+ws["A5"] = "Продано единиц"
+ws["A6"] = "Продано на сумму, монет"
+for col in "CDEF":
+    ws[f"{col}5"] = f"=SUM({col}2:{col}4)"
+    ws[f"{col}6"] = f"={col}2*$B$2+{col}3*$B$3+{col}4*$B$4"
+
+ws["G5"] = "=SUM(G2:G4)"
+ws["H6"] = "=SUM(H2:H4)"
 
 thin = Side(style="thin")
 border = Border(left=thin, right=thin, top=thin, bottom=thin)
-for row in ws["A1:E8"]:
+for row in ws["A1:H6"]:
     for c in row:
         c.border = border
         c.alignment = Alignment(horizontal="center", vertical="center", wrap_text=True)
+for r in range(2, 7):
+    ws[f"A{r}"].alignment = Alignment(horizontal="left", vertical="center", wrap_text=True)
 for c in ws[1]:
     c.font = Font(bold=True)
-for r in range(2, 9):
-    ws[f"A{r}"].alignment = Alignment(horizontal="left", vertical="center", wrap_text=True)
 
 ws.column_dimensions["A"].width = 26
-for col in "BCDE":
-    ws.column_dimensions[col].width = 18
+for col in "BCDEFGH":
+    ws.column_dimensions[col].width = 15
 ws.row_dimensions[1].height = 32
 
-wb.save("Задание_1.xlsx")
-print("Файл Задание_1.xlsx создан")
+wb.save("Задание_2.xlsx")
+print("Файл Задание_2.xlsx создан")
+ 
