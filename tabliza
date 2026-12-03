@@ -1,0 +1,73 @@
+from openpyxl import Workbook
+from openpyxl.styles import Font, Alignment, PatternFill, Border, Side
+from openpyxl.utils import get_column_letter
+
+wb = Workbook()
+bold = Font(bold=True)
+fill = PatternFill("solid", start_color="DDEBF7")
+side = Side(style="thin")
+border = Border(left=side, right=side, top=side, bottom=side)
+
+
+def style(ws, max_row, max_col):
+    for row in ws.iter_rows(min_row=1, max_row=max_row, max_col=max_col):
+        for c in row:
+            c.border = border
+            c.alignment = Alignment(horizontal="center", vertical="center", wrap_text=True)
+    for c in ws[1]:
+        c.font = bold
+        c.fill = fill
+    for r in range(2, max_row + 1):
+        ws.cell(r, 1).font = bold
+        ws.cell(r, 1).alignment = Alignment(horizontal="left")
+    for col in range(1, max_col + 1):
+        ws.column_dimensions[get_column_letter(col)].width = 22
+
+
+# ---------- Задание 1 ----------
+ws1 = wb.active
+ws1.title = "Зад1"
+ws1.append(["Участник", "Лимонад (стаканы)", "Торт (куски)", "Драже «Тик-так» (шт.)", "Всего калорий"])
+ws1.append(["Калорий в 1 единице", 15, 150, 2, None])
+
+people = [
+    ("Буратино", 5, 4, 2),
+    ("Мальвина", 1, 1, 2),
+    ("Пьеро", 2, 2, 0),
+    ("Дуремар", 2, 3, 0),
+]
+for i, (name, lem, cake, dr) in enumerate(people, start=3):
+    ws1.append([name, lem, cake, dr, f"=B{i}*B$2+C{i}*C$2+D{i}*D$2"])
+
+ws1.append(["Всего съедено/выпито", "=SUM(B3:B6)", "=SUM(C3:C6)", "=SUM(D3:D6)", "=SUM(E3:E6)"])
+ws1.append(["Всего калорий", "=B7*B$2", "=C7*C$2", "=D7*D$2", "=SUM(B8:D8)"])
+style(ws1, 8, 5)
+
+# ---------- Задание 2 ----------
+ws2 = wb.create_sheet("Зад2")
+ws2.append(["Владелец магазина", "Компьютеры (шт.)", "Принтеры (шт.)", "Сканеры (шт.)",
+            "Продано единиц", "Сумма продаж (монет)"])
+ws2.append(["Цена за 1 шт. (монет)", 100, 55, 78, None, None])
+
+sellers = [
+    ("Мальвина", 5, 0, 10),
+    ("Буратино", 3, 1, 2),
+    ("Пьеро", 7, 4, 0),
+    ("Лиса Алиса", 8, 6, 1),
+]
+for i, (name, comp, prn, scn) in enumerate(sellers, start=3):
+    ws2.append([name, comp, prn, scn,
+                f"=SUM(B{i}:D{i})",
+                f"=B{i}*B$2+C{i}*C$2+D{i}*D$2"])
+
+ws2.append(["Всего продано (шт.)", "=SUM(B3:B6)", "=SUM(C3:C6)", "=SUM(D3:D6)", "=SUM(E3:E6)", None])
+ws2.append(["Сумма продаж (монет)", "=B7*B$2", "=C7*C$2", "=D7*D$2", None, "=SUM(B8:D8)"])
+ws2.append([])
+ws2.append(["На складе было компьютеров (шт.)", 15])
+ws2.append(["Осталось компьютеров на складе", "=B10-B7"])
+style(ws2, 8, 6)
+ws2["A10"].font = bold
+ws2["A11"].font = bold
+
+wb.save("tasks.xlsx")
+print("Файл tasks.xlsx создан")
